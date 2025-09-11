@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CineStar • Ingressos e Estreias</title>
+<style>
+  :root{
+    --bg: #0b132b;
+    --card: #1c2541;
+    --muted: #3a506b;
+    --brand: #5bc0be;
+    --text: #e0e6ed;
+    --accent: #f3ca20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b132b 0%,#1b2a4a 100%);color:var(--text)}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1200px;margin:0 auto;padding:16px}
+  /* Header */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .nav-links{display:flex;gap:12px}
+  .btn{background:var(--brand);color:#042a2b;border:none;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:600;transition:.2s}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-outline{background:transparent;border:1px solid var(--brand);color:var(--text)}
+  /* Hero */
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:stretch;margin-top:8px}
+  .hero-banner{position:relative;border-radius:16px;overflow:hidden;background:#000;min-height:300px}
+  .hero-banner img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block}
+  .hero-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.6) 100%)}
+  .hero-title{font-size:1.8rem;font-weight:800}
+  .hero-sub{opacity:.9;margin-top:6px}
+  .hero-cta{margin-top:12px;display:flex;gap:10px}
+  .side{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .side h3{font-size:1.05rem}
+  .showtime{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 12px;border:1px solid var(--muted);border-radius:999px;cursor:pointer}
+  .chip:hover{border-color:var(--brand)}
+  /* Grid filmes */
+  .section{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}
+  .section h2{font-size:1.3rem}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;flex-direction:column}
+  .poster{aspect-ratio:2/3;background:#000}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .info{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .title{font-weight:700}
+  .meta{font-size:.9rem;opacity:.85;display:flex;gap:8px;align-items:center}
+  .price{font-weight:800;color:var(--accent)}
+  .row{display:flex;gap:8px;align-items:center}
+  .select{flex:1;padding:8px;border-radius:8px;border:1px solid var(--muted);background:#0f1b33;color:var(--text)}
+  .buy{padding:9px 12px;border-radius:10px;background:var(--brand);border:none;color:#062c2b;font-weight:700;cursor:pointer}
+  .buy:hover{filter:brightness(1.05)}
+  /* Footer */
+  footer{opacity:.85;text-align:center;padding:28px 0;font-size:.9rem}
+  #clock{font-weight:600;color:var(--accent);margin-left:8px}
+  /* Responsive */
+  @media (max-width: 950px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}
+  @media (max-width: 560px){.grid{grid-template-columns:1fr}.nav-links{display:none}}
+  /* === Chat === */
+  #chat-btn{
+    position:fixed;bottom:20px;right:20px;width:60px;height:60px;
+    border-radius:50%;border:none;background:var(--brand);
+    color:#042a2b;font-size:26px;font-weight:bold;cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:999;
+  }
+  #chat-box{
+    position:fixed;bottom:90px;right:20px;width:300px;height:360px;
+    background:var(--card);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);
+    display:none;flex-direction:column;overflow:hidden;z-index:998;
+  }
+  #chat-header{background:var(--brand);padding:10px;text-align:center;font-weight:700;color:#042a2b}
+  #chat-messages{flex:1;padding:10px;overflow-y:auto;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+  .msg{padding:8px 12px;border-radius:10px;max-width:80%}
+  .user{background:var(--brand);align-self:flex-end;color:#042a2b}
+  .bot{background:var(--muted);align-self:flex-start;color:#fff}
+  #chat-input{display:flex;border-top:1px solid var(--muted)}
+  #chat-input input{flex:1;border:none;padding:10px;background:#0f1b33;color:var(--text)}
+  #chat-input button{border:none;padding:10px;background:var(--brand);color:#042a2b;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="container">
+  <nav class="nav">
+    <div class="brand"><span class="dot"></span> CineStar</div>
+    <div class="nav-links">
+      <a href="#estreias" class="btn btn-outline">Estreias</a>
+      <a href="#emcartaz" class="btn btn-outline">Em cartaz</a>
+      <a href="login.html" class="btn">Entrar</a>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-banner">
+      <img src="https://images.unsplash.com/photo-1517602302552-471fe67acf66?q=80&w=1400&auto=format&fit=crop" alt="Cinema banner">
+      <div class="hero-overlay">
+        <div class="hero-title">Pré-venda: A Lenda do Amanhã</div>
+        <div class="hero-sub">IMAX • Dublado e Legendado • 2D e 3D</div>
+        <div class="hero-cta">
+          <a class="btn" href="pagamento.html">Comprar agora</a>
+          <a class="btn btn-outline" href="#emcartaz">Ver sessões</a>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <h3>Hoje no CineStar</h3>
+      <div class="showtime">
+        <span class="chip">14:15</span>
+        <span class="chip">16:40</span>
+        <span class="chip">18:30</span>
+        <span class="chip">20:10</span>
+        <span class="chip">22:00</span>
+      </div>
+      <h3>Promoções</h3>
+      <div>🎟️ Meia para estudantes • 🍿 Combo Pop + Refri</div>
+      <a class="btn" href="login.html">Acesse sua conta</a>
+    </aside>
+  </section>
+
+  <!-- Em cartaz -->
+  <div class="section" id="emcartaz">
+    <h2>Em cartaz</h2>
+    <a class="btn btn-outline" href="#estreias">Ver estreias</a>
+  </div>
+
+  <section class="grid">
+    <!-- Card exemplos -->
+    <article class="card">
+      <div class="poster">
+        <img src="https://images.unsplash.com/photo-1542202229-7d93c33f5d07?q=80&w=800&auto=format&fit=crop" alt="Poster Filme 1">
+      </div>
+      <div class="info">
+        <div class="title">Noite Sem Fim</div>
+        <div class="meta">14 anos • Ação • 2h05</div>
+        <div class="row">
+          <select class="select">
+            <option>Selecione a sessão</option>
+            <option>14:15 (2D)</option>
+            <option>18:30 (3D)</option>
+            <option>22:00 (IMAX)</option>
+          </select>
+          <button class="buy" onclick="goPay('Noite Sem Fim')">Comprar</button>
+        </div>
+        <div class="meta"><span class="price">R$ 29,90</span> inteira</div>
+      </div>
+    </article>
+    <!-- Outros cards de filmes iguais ao que você já fez -->
+  </section>
+
+  <!-- Estreias -->
+  <div class="section" id="estreias">
+    <h2>Estreias da semana</h2>
+    <span class="meta">Garanta seu ingresso na pré-venda</span>
+  </div>
+  <section class="grid">
+    <article class="card">
+      <div class="poster">
+        <img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?q=80&w=800&auto=format&fit=crop" alt="Poster Estreia 1">
+      </div>
+      <div class="info">
+        <div class="title">A Lenda do Amanhã</div>
+        <div class="meta">12 anos • Aventura</div>
+        <div class="row">
+          <select class="select"><option>Pré-venda</option><option>Sex • 20:00</option><option>Sáb • 18:00</option></select>
+          <button class="buy" onclick="goPay('A Lenda do Amanhã')">Comprar</button>
+        </div>
+        <div class="meta"><span class="price">R$ 34,90</span> inteira</div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    © 2025 CineStar • Termos • Privacidade • SAC: (11) 4000-0000 • Hora atual: <span id="clock"></span>
+  </div>
+</footer>
+
+<!-- Botão e Chat -->
+<button id="chat-btn">💬</button>
+<div id="chat-box">
+  <div id="chat-header">Atendimento CineStar</div>
+  <div id="chat-messages"></div>
+  <div id="chat-input">
+    <input type="text" id="userInput" placeholder="Digite sua dúvida...">
+    <button onclick="sendMsg()">Enviar</button>
+  </div>
+</div>
+
+<script>
+  function goPay(titulo){
+    const url = new URL(window.location.origin + "/pagamento.html");
+    url.searchParams.set("filme", titulo);
+    window.location.href = url.toString();
+  }
+
+  // === CHAT ===
+  const chatBtn = document.getElementById("chat-btn");
+  const chatBox = document.getElementById("chat-box");
+  const chatMessages = document.getElementById("chat-messages");
+  const userInput = document.getElementById("userInput");
+
+  chatBtn.addEventListener("click", ()=> {
+    chatBox.style.display = chatBox.style.display === "flex" ? "none" : "flex";
+  });
+
+  function addMsg(text, sender){
+    const div = document.createElement("div");
+    div.className = "msg "+sender;
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function sendMsg(){
+    const text = userInput.value.trim();
+    if(!text) return;
+    addMsg(text,"user");
+    userInput.value="";
+    setTimeout(()=> {
+      let reply="Não entendi sua pergunta.";
+      if(text.toLowerCase().includes("ingresso")) reply="Você pode comprar ingressos clicando no botão 'Comprar'.";
+      else if(text.toLowerCase().includes("estreia")) reply="As estreias da semana estão na seção 'Estreias'.";
+      else if(text.toLowerCase().includes("oi")) reply="Olá! Seja bem-vindo ao CineStar 🍿";
+      else if(text.toLowerCase().includes("preço")) reply="Os preços variam entre R$24,90 e R$34,90.";
+      addMsg(reply,"bot");
+    },600);
+  }
+
+  userInput.addEventListener("keydown", e=>{
+    if(e.key==="Enter") sendMsg();
+  });
+
+  // === Relógio ===
+  function updateClock(){
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,"0");
+    const m = String(now.getMinutes()).padStart(2,"0");
+    const s = String(now.getSeconds()).padStart(2,"0");
+    document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock,1000);
+  updateClock();
+</script>
+</body>
+</html>
+
