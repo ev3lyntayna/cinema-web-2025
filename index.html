@@ -247,6 +247,53 @@
   setInterval(updateClock,1000);
   updateClock();
 </script>
+<!-- Seção de Clima -->
+<aside class="side" id="weather-box">
+  <h3>Clima Atual</h3>
+  <div id="weather">Carregando clima...</div>
+</aside>
+
+<script>
+  // === Relógio ===
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,"0");
+    const m = String(now.getMinutes()).padStart(2,"0");
+    const s = String(now.getSeconds()).padStart(2,"0");
+    document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // === Clima ===
+  async function fetchWeather() {
+    const city = "São Paulo"; // Troque para sua cidade
+    const apiKey = "2806b9f1bcfb971f462943b09a2f898a"; // Coloque sua chave do OpenWeatherMap
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&lang=pt_br&appid=${apiKey}`;
+
+    try {
+      const response = await fetch(url);
+      if(!response.ok) throw new Error("Erro ao buscar o clima");
+      const data = await response.json();
+      const temp = Math.round(data.main.temp);
+      const desc = data.weather[0].description;
+      const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}.png`;
+
+      document.getElementById("weather").innerHTML = `
+        <img src="${icon}" alt="${desc}" style="vertical-align:middle;width:40px;height:40px">
+        ${desc}, ${temp}°C
+      `;
+    } catch(err) {
+      document.getElementById("weather").textContent = "Não foi possível carregar o clima.";
+      console.error(err);
+    }
+  }
+
+  fetchWeather();
+  // Atualiza a cada 10 minutos
+  setInterval(fetchWeather, 600000);
+</script>
+
 </body>
 </html>
 
